@@ -52,6 +52,8 @@ data-driven core and ten-language binding surface also power
 [wickra-verify](https://github.com/wickra-lib/wickra-verify) and 20 more — see
 [the full list](https://github.com/wickra-lib).
 
+**Site:** [genome.wickra.org](https://genome.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+
 > **Status:** 0.1.0, the first published release. The vector engine, the
 > reference CLI, all ten language bindings, the golden corpus, the
 > test/fuzz/bench surface and CI are in place and green.
