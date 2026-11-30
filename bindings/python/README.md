@@ -78,6 +78,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-genome>
 - **Docs** (guides, spec reference, cookbook): <https://genome.wickra.org>
+- **Python API page:** <https://genome.wickra.org/api/python>
 - **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-genome/tree/main/examples/python)
 
 Wickra Genome ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
