@@ -13,7 +13,7 @@ one and the only one supported; please upgrade before you report an issue.
 
 Please report suspected vulnerabilities privately via
 [GitHub Security Advisories](https://github.com/wickra-lib/wickra-genome/security/advisories/new),
-not in public issues. We aim to acknowledge within a few days and to coordinate a
+not in public issues. We acknowledge a report within 5 working days and coordinate a
 fix and disclosure timeline with you.
 
 ## Scope
