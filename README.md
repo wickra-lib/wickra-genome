@@ -69,7 +69,7 @@ println!("{:?}", genome.similar("AAA", 5)?);
 
 ## Status
 
-**0.2.3 — the current release.** All four queries work in all ten languages, in batch and
+**0.2.4 — the current release.** All four queries work in all ten languages, in batch and
 bar by bar. The command line tool alone comes with
 `cargo install wickra-genome`. [ROADMAP.md](ROADMAP.md) has what is done, what is
 open and what is not planned.

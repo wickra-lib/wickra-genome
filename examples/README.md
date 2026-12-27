@@ -7,7 +7,7 @@ and who stands apart?
 ## What every example prints
 
 ```
-wickra-genome 0.2.3
+wickra-genome 0.2.4
 AAA nearest: BBB
 top anomaly: CCC
 ```

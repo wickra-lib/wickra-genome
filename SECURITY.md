@@ -2,12 +2,12 @@
 
 ## Supported versions
 
-Security fixes land on `main` and ship in the next release. `0.2.3` is the latest
+Security fixes land on `main` and ship in the next release. `0.2.4` is the latest
 one and the only one supported; please upgrade before you report an issue.
 
 | Version | Supported |
 |---------|-----------|
-| 0.2.3 (latest) | ✅ |
+| 0.2.4 (latest) | ✅ |
 
 ## Reporting a vulnerability
 
