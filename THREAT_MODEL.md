@@ -12,6 +12,12 @@ credentials, no funds and no order placement anywhere in the system.
 - **Untrusted input** — the spec JSON and the market data an operator feeds in;
   the primary attack surface.
 
+## Trust boundary
+
+The line runs at `command_json`. The commands that cross it carry a `GenomeSpec` and
+candles, both untrusted; everything behind it works on parsed values. The caller's
+process and the `wickra-core` indicators the vectors are built from are trusted.
+
 ## Threats and mitigations
 
 - **Malformed input** — every spec and every data bundle is parsed by serde with
