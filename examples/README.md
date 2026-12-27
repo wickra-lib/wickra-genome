@@ -1,14 +1,10 @@
 # Wickra Genome examples
 
-Runnable examples in every Wickra Genome language. Each one builds a genome over
-the same tiny three-symbol universe — `AAA` and `BBB` close together, `CCC` far
-away — and prints the same summary:
+Three symbols with one candle each, closing at 1, 2 and 100, and one axis, the closing
+price. Every program builds that genome and asks two questions: who is nearest to `AAA`,
+and who stands apart?
 
 ## What every example prints
-
-Runnable examples in every Wickra Genome language. Each one builds a genome over
-the same tiny three-symbol universe — `AAA` and `BBB` close together, `CCC` far
-away — and prints the same summary:
 
 ```
 wickra-genome 0.2.3
@@ -16,9 +12,10 @@ AAA nearest: BBB
 top anomaly: CCC
 ```
 
-## Rust — `examples/rust/`
+C and C++ print the neighbours as the JSON they receive. Run the commands from the
+repository root.
 
-As the CI examples job runs it, from the repository root:
+## Rust — `examples/rust/`
 
 ```bash
 cargo run -q --manifest-path examples/rust/Cargo.toml
@@ -26,14 +23,12 @@ cargo run -q --manifest-path examples/rust/Cargo.toml
 
 | Example | What it does |
 | --- | --- |
-| `src/main.rs` | A runnable Rust example: build a genome over a tiny three-symbol universe and print the nearest neighbour and the biggest outlier. |
+| `src/main.rs` | Uses the crate of this checkout. |
 
 ## C / C++ — `examples/c/`
 
-Build the library first (`cargo build -p wickra-genome-c --release`), then build and run
-the examples via CMake, as the CI C ABI job does:
-
 ```bash
+cargo build -p wickra-genome-c --release
 cmake -S examples/c -B examples/c/build
 cmake --build examples/c/build --config Release
 ctest --test-dir examples/c/build -C Release --output-on-failure
@@ -41,36 +36,32 @@ ctest --test-dir examples/c/build -C Release --output-on-failure
 
 | Example | What it does |
 | --- | --- |
-| `genome.c` | A runnable C example: build a genome over a tiny three-symbol universe through |
-| `genome.cpp` | A runnable C++ example: build a genome over a tiny three-symbol universe and print the nearest-neighbour response. |
+| `genome.c` | `build`, then `similar`. |
+| `genome.cpp` | The same through `wickra::Genome`, with every failure in one `catch`. |
 
 ## C# — `examples/csharp/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
+cargo build -p wickra-genome-c --release
 dotnet run --project examples/csharp/Genome
 ```
 
 | Example | What it does |
 | --- | --- |
-| `Genome/Program.cs` | A runnable C# example: build a genome over a tiny three-symbol universe and print the nearest neighbour and the biggest outlier. |
+| `Genome/Program.cs` | Reads `neighbors[0]` and `anomalies[0]` with `System.Text.Json`. |
 
 ## Go — `examples/go/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
+cargo build -p wickra-genome-c --release      # then stage it, see examples/go/README.md
 cd examples/go && go run .
 ```
 
 | Example | What it does |
 | --- | --- |
-| `genome.go` | A runnable Go example: build a genome over a tiny three-symbol universe and print the nearest neighbour and the biggest outlier. |
+| `genome.go` | Unmarshals the answers into two small structs. |
 
 ## R — `examples/r/`
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 R CMD INSTALL bindings/r
@@ -79,39 +70,34 @@ Rscript examples/r/genome.R
 
 | Example | What it does |
 | --- | --- |
-| `genome.R` | A runnable R example: build a genome over a tiny three-symbol universe and print the nearest neighbour and the biggest outlier. |
+| `genome.R` | Finds the first symbol of an answer with a regular expression. |
 
 ## Java — `examples/java/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
+cargo build -p wickra-genome-c --release
 mvn -f bindings/java/pom.xml -q install -DskipTests
-mvn -f examples/java/pom.xml -q compile exec:exec  -Dnative.lib.dir="$PWD/target/release"
+mvn -f examples/java/pom.xml -q compile exec:exec -Dnative.lib.dir="$PWD/target/release"
 ```
 
 | Example | What it does |
 | --- | --- |
-| `src/main/java/org/wickra/genome/examples/Genome.java` | A price-close genome over three symbols: AAA and BBB sit close together, CCC is far away — so AAA's nearest neighbour is BBB and CCC leads the anomaly ranking. |
+| `src/main/java/org/wickra/genome/examples/Genome.java` | A Maven project of its own that depends on the binding, as yours would. |
 
 ## Python — `examples/python/`
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
-python -m pip install --require-hashes -r .github/requirements/ci-dev-py3.txt
-( cd bindings/python && maturin build --release --out dist )
-python -m pip install --no-index --find-links bindings/python/dist wickra-genome
+pip install wickra-genome
 python examples/python/genome.py
 ```
 
 | Example | What it does |
 | --- | --- |
-| `genome.py` | A runnable Python example: build a genome over a tiny three-symbol universe |
+| `genome.py` | Dicts in, dicts out, `json` in between. |
 
 ## Node.js — `examples/node/`
 
-As the CI examples job runs it, from the repository root:
+`package.json` there takes `wickra-genome` from `../../bindings/node`; build that first:
 
 ```bash
 ( cd bindings/node && npm install --no-audit --no-fund && npx napi build --platform --release )
@@ -121,46 +107,30 @@ node examples/node/genome.js
 
 | Example | What it does |
 | --- | --- |
-| `genome.js` | A runnable Node.js example: build a genome over a tiny three-symbol universe and print the nearest neighbour and the biggest outlier. |
+| `genome.js` | Three lines printed from three answers. |
 
 ## WASM — `examples/wasm/`
 
-Build the WASM package, serve the repository root, and open the page in a browser;
-the module script inside it is what runs (CI parses it with `node --check`):
-
 ```bash
 wasm-pack build bindings/wasm --target web
-python -m http.server 8000     # then open http://localhost:8000/examples/wasm/
+python -m http.server 8000     # then open http://localhost:8000/examples/wasm/genome.html
 ```
 
 | Example | What it does |
 | --- | --- |
-| `genome.html` | A runnable example against this binding. |
+| `genome.html` | Puts the neighbours of `AAA` with their distances into a table. |
 
 ## Example datasets
 
-The examples read from [`examples/data/`](data/): . The
-cross-language golden fixtures, which every binding is checked against byte for
-byte, live in [`../golden/`](../golden).
+One candle per symbol is enough for a price axis and too little for an RSI.
+[`data/`](data/) has a universe with histories, for the command line tool:
 
-## Per language
+| File | What it is |
+|------|------------|
+| [`data/universe/`](data/universe/) | four symbols, `AAA` to `DDD`, a CSV file each |
+| [`data/specs/dna.json`](data/specs/dna.json) | three axes: `Rsi` of 14, `Roc` of 10 and the close |
 
-- **Rust** — [`rust/`](rust/): `cargo run --manifest-path examples/rust/Cargo.toml`
-- **Python** — [`python/genome.py`](python/genome.py): `pip install wickra-genome && python examples/python/genome.py`
-- **Node.js** — [`node/`](node/): `cd examples/node && npm install && node genome.js`
-- **Go** — [`go/`](go/): `go run examples/go/genome.go` (with the C ABI library staged, see the Go binding README)
-- **C#** — [`csharp/Genome/`](csharp/Genome/): `dotnet run --project examples/csharp/Genome`
-- **Java** — [`java/`](java/): `mvn -q compile exec:java -Dexec.mainClass=org.wickra.genome.examples.Genome`
-- **R** — [`r/genome.R`](r/genome.R): `R CMD INSTALL bindings/r && Rscript examples/r/genome.R`
-- **WASM** — [`wasm/genome.html`](wasm/genome.html): `wasm-pack build bindings/wasm --target web`, serve the repository root, then open `examples/wasm/genome.html`
-- **C / C++** — [`c/`](c/): build the C ABI, then CMake + ctest:
-
-  ```bash
-  cargo build --release -p wickra-genome-c
-  cmake -S examples/c -B examples/c/build
-  cmake --build examples/c/build --config Release
-  ctest --test-dir examples/c/build -C Release --output-on-failure
-  ```
-
-The binding examples install the published `wickra-genome` package for their
-language; the Rust and C/C++ examples build against the in-repo core.
+```bash
+cargo run -p wickra-genome -- --spec examples/data/specs/dna.json \
+  --data examples/data/universe --op cluster --k 2
+```

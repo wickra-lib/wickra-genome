@@ -1,11 +1,12 @@
 # Wickra Genome examples — R
 
-Runnable R examples for the [Wickra Genome R binding](../../bindings/r). The package compiles a thin
-`.Call` glue layer against the C ABI library, so build the library and install
-the package first (the CI examples job does exactly this):
+`genome.R` needs the [R package](../../bindings/r) and nothing else. To try it with the
+engine of this checkout:
 
 ```bash
 cargo build -p wickra-genome-c --release
+export WKGENOME_INC="$PWD/bindings/c/include" WKGENOME_LIB="$PWD/target/release"
+export LD_LIBRARY_PATH="$WKGENOME_LIB:$LD_LIBRARY_PATH"     # on Windows: PATH
 R CMD INSTALL bindings/r
 ```
 
@@ -19,4 +20,4 @@ Rscript examples/r/genome.R
 
 | Example | What it does |
 |---------|--------------|
-| `genome.R` | A runnable R example: build a genome over a tiny three-symbol universe and print the nearest neighbour and the biggest outlier. |
+| `genome.R` | Prints the neighbour and the outlier; neighbours come nearest first, anomalies largest first, so the first match is enough. |

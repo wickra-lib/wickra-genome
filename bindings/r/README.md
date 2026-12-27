@@ -11,41 +11,31 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for R. `install.packages("wickragenome", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
+**A vector database of the whole market — for R. `install.packages("wickragenome", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
 
-R bindings for the Wickra Genome vector engine over its C ABI hub, via `.Call`. A
-genome is built from a spec JSON and driven over a JSON boundary, so the
-similarity, clustering and anomaly results are byte-identical to every other
-Wickra Genome binding.
+A cross-section of the market as observations and indicators as variables, already
+standardised: ask for the nearest neighbours of an asset, a k-means partition or the
+outliers, as you would of any data matrix.
 
 ## Install
-
-From r-universe:
 
 ```r
 install.packages("wickragenome", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-The package's `configure` downloads the prebuilt C ABI library for this exact
-version from the GitHub release and bundles it, so an ordinary install needs
-nothing but a C toolchain (Rtools on Windows) for the thin `.Call` glue layer. To
-build against a local checkout instead, point it at the header and library with
-the environment variables below.
+R 4.1 or later and a C compiler, on Windows Rtools; the engine of this version is
+downloaded while it installs.
 
 ### Building from this repository (contributors)
 
-The C ABI header and shared library are provided out-of-tree through two
-environment variables (set by CI / the installer):
+With the two variables set, your own build is used:
 
 ```bash
-export WKGENOME_INC=/path/to/bindings/c/include   # the header dir
-export WKGENOME_LIB=/path/to/target/release       # the library dir
+cargo build -p wickra-genome-c --release
+export WKGENOME_INC="$PWD/bindings/c/include" WKGENOME_LIB="$PWD/target/release"
 R CMD INSTALL bindings/r
-Rscript bindings/r/tests/run_tests.R
+Rscript bindings/r/tests/run_tests.R     # target/release on LD_LIBRARY_PATH, DYLD_LIBRARY_PATH or PATH
 ```
-
-At run time the loader must find the shared library on `LD_LIBRARY_PATH`
-(Linux), `DYLD_LIBRARY_PATH` (macOS) or `PATH` (Windows).
 
 ## Quick start
 
@@ -69,27 +59,22 @@ cat(wkgenome_command(g, '{"cmd":"similar","symbol":"AAA","k":2}'), "\n")
 cat(wkgenome_command(g, '{"cmd":"anomaly"}'), "\n")
 ```
 
+Unlike `kmeans()`, `cluster` does not look at `set.seed()`; the `seed` in the spec decides,
+and it decides the same way on every platform. A wrong command returns `"ok":false` with a
+reason and does not stop the script. The rest of them:
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/ARCHITECTURE.md#the-command_json-boundary).
+
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of R's native `.Call` interface over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md).
+For a thousand assets on fifty indicators: about 19.7 ms for ten neighbours, 35 ms for
+eight clusters, measured on the core
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-genome>
-- **Docs** (guides, spec reference, cookbook): <https://genome.wickra.org>
 - **R API page:** <https://genome.wickra.org/api/r>
-- **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-genome/tree/main/examples/r)
-
-Wickra Genome ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/r/genome.R`](https://github.com/wickra-lib/wickra-genome/blob/main/examples/r/genome.R)
+- **Questions and the commands for them:** [Cookbook.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/Cookbook.md)
 
 ## Security
 

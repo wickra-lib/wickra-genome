@@ -11,39 +11,28 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for C / C++. `cargo build -p wickra-genome-c --release` — a prebuilt shared/static library plus a generated `wickra_genome.h`, no system dependencies.**
+**A vector database of the whole market — for C / C++. `cargo build -p wickra-genome-c --release` — a prebuilt shared/static library plus a generated `wickra_genome.h`, no system dependencies.**
 
-The C ABI hub for Wickra Genome. It builds as a `cdylib` and a `staticlib` and
-exposes a tiny JSON-over-C surface that every C-capable language (C, C++, C#, Go,
-Java, R) links against. The whole vector engine lives in the Rust core; this
-layer only marshals JSON strings across the boundary, so a fixed seed yields the
-byte-identical similarity, clustering and anomaly results in every language.
+Which asset trades like this one right now, and which like no other? Give the library
+candles by symbol; it keeps a vector for each and compares them.
 
 ## Install
 
-Grab the prebuilt header + library for your platform from the
-[GitHub releases](https://github.com/wickra-lib/wickra-genome/releases) — each archive
-has `wickra_genome.h`, the C++ wrapper where the binding ships one, and the shared/static
-library — or build from source:
-
 ```bash
-cargo build -p wickra-genome-c --release
-# -> target/release/libwickra_genome.{so,dylib} or wickra_genome.dll (+ import lib) + a staticlib
+# wickra-genome-c-<target>.tar.gz with header, shared and static library:
+#   https://github.com/wickra-lib/wickra-genome/releases
 ```
 
-Then compile against the header and link the library.
+For C++ take
+[`wickra_genome.hpp`](https://github.com/wickra-lib/wickra-genome/blob/main/bindings/c/include/wickra_genome.hpp)
+from the repository as well. It holds `wickra::Genome`, which frees itself and throws
+`wickra::GenomeError`.
 
 ### Building from this repository (contributors)
 
 ```bash
-cargo build -p wickra-genome-c --release
-```
-
-This produces `wickra_genome.{dll,so,dylib}` (and a static library) under
-`target/release/`. The header is committed at
-[`include/wickra_genome.h`](https://github.com/wickra-lib/wickra-genome/blob/main/bindings/c/include/wickra_genome.h) and regenerated with:
-
-```bash
+cargo build -p wickra-genome-c --release      # into target/release/
+# after a change to the ABI; CI compares the header with the committed one
 cbindgen --config cbindgen.toml --crate wickra-genome-c --output include/wickra_genome.h
 ```
 
@@ -81,38 +70,30 @@ int32_t       wickra_genome_command(WickraGenome *handle, const char *cmd_json,
 const char   *wickra_genome_version(void);                /* static NUL string */
 ```
 
-- `wickra_genome_new` takes a spec JSON (a non-empty `features` and `symbols`);
-  it returns `NULL` on a null / non-UTF-8 / invalid spec.
-- `wickra_genome_command` applies a command envelope (`{"cmd":"...", ...}` —
-  `set_spec`, `feed`, `feed_batch`, `build`, `vector`, `similar`, `cluster`,
-  `anomaly`, `reset`, `version`) and uses the classic two-call length-out
-  protocol: call with `out = NULL`, `cap = 0` to learn the response length, then
-  allocate `len + 1` and call again. A negative return is an unusable-argument
-  or caught-panic error code; domain errors (bad spec, unknown symbol) come back
-  in-band as `{"ok":false,"error":...}` JSON.
-- `wickra_genome_version` returns a static NUL-terminated version string.
+A spec needs at least one feature and one symbol. An answer is fetched in two calls, and a
+`feed` is still folded only once, because the handle keeps the answer until you take it:
+
+```c
+int32_t len = wickra_genome_command(g, cmd, NULL, 0);       /* without the NUL */
+char *answer = malloc((size_t)len + 1);
+wickra_genome_command(g, cmd, answer, (size_t)len + 1);     /* same command, same answer */
+/* len < 0: -1 a null pointer, -2 cmd is not UTF-8, -3 a panic was caught */
+```
+
+An unknown symbol or an indicator that lacks its feed is told inside the JSON,
+`{"ok":false,"error":...}`. The ten commands:
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/ARCHITECTURE.md#the-command_json-boundary).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the C ABI itself, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md).
+The core finds the ten nearest of a thousand symbols in about 1.9 ms on five axes, and in
+19.7 ms on fifty: [BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-genome>
-- **Docs** (guides, spec reference, cookbook): <https://genome.wickra.org>
 - **C and C++ API page:** <https://genome.wickra.org/api/c>
-- **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-genome/tree/main/examples/c)
-
-Wickra Genome ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Examples:** [`genome.c` and `genome.cpp`](https://github.com/wickra-lib/wickra-genome/tree/main/examples/c)
+- **What an axis can be:** [FEATURES.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/FEATURES.md)
 
 ## Security
 

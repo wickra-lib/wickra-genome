@@ -11,20 +11,15 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for Java. `org.wickra:wickra-genome` — prebuilt native library inside the jar, no JNI, no system dependencies.**
+**A vector database of the whole market — for Java. `org.wickra:wickra-genome` — prebuilt native library inside the jar, no JNI, no system dependencies.**
 
-JVM bindings for the Wickra Genome vector engine over its C ABI hub, using the
-Foreign Function & Memory API (FFM / Panama). A `Genome` is built from a spec
-JSON and driven over a JSON boundary, so the similarity, clustering and anomaly
-results are byte-identical to every other Wickra Genome binding.
+Diversify by behaviour instead of by sector: cluster your universe on the indicators you
+trade by, and see which holdings are the same bet.
 
 ## Requirements
 
-- JDK 22+ (the FFM API is stable since Java 22). Run with
-  `--enable-native-access=ALL-UNNAMED`.
-- The native C ABI library, built by `cargo build -p wickra-genome-c`.
-  The binding loads it from the directory named by the `native.lib.dir` system
-  property (the Maven build points it at the workspace `target/debug`).
+**JDK 22 or later**, started with `--enable-native-access=ALL-UNNAMED`; without the flag it
+warns that the engine is native code.
 
 ## Install
 
@@ -44,14 +39,14 @@ Gradle:
 implementation("org.wickra:wickra-genome:0.2.3")
 ```
 
-The native library ships prebuilt per platform inside the jar and is
-extracted automatically on first use. There is nothing to compile.
+The engine for your platform is unpacked from the jar at the first use. To run another
+build of it, name its folder with `-Dnative.lib.dir=<dir>`.
 
 ### Building from this repository (contributors)
 
 ```bash
-cargo build -p wickra-genome-c
-mvn test
+cargo build -p wickra-genome-c             # the tests look in target/debug
+mvn -f bindings/java/pom.xml test
 ```
 
 ## Quick start
@@ -71,27 +66,23 @@ try (Genome g = new Genome(spec)) {
 }
 ```
 
+For the clusters send `{"cmd":"cluster","k":2}` instead. The same `seed` gives the same
+clusters, on every run and every machine. A spec that is wrong throws
+`IllegalArgumentException`, a command that is wrong comes back with `"ok":false`; all of
+them are in
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/ARCHITECTURE.md#the-command_json-boundary).
+
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the Java Foreign Function & Memory API over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md).
+Eight clusters over a thousand symbols take the core about 2.6 ms with five axes. The time
+grows with the axes and with the rounds k-means needs to settle
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-genome>
-- **Docs** (guides, spec reference, cookbook): <https://genome.wickra.org>
 - **Java API page:** <https://genome.wickra.org/api/java>
-- **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-genome/tree/main/examples/java)
-
-Wickra Genome ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`Genome.java`](https://github.com/wickra-lib/wickra-genome/blob/main/examples/java/src/main/java/org/wickra/genome/examples/Genome.java)
+- **How the clusters are seeded:** [CLUSTERING.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/CLUSTERING.md)
 
 ## Security
 

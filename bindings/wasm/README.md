@@ -11,34 +11,29 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for WASM. `npm install wickra-genome-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
+**A vector database of the whole market — for WASM. `npm install wickra-genome-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
 
-WebAssembly bindings for the Wickra Genome vector engine, compiled from Rust with
-[wasm-bindgen](https://wasm-bindgen.github.io/wasm-bindgen/). A `Genome` is built
-from a spec JSON and driven by command JSONs over a JSON boundary, so a browser
-front-end runs against the exact same core as every other Wickra Genome binding.
+A market map that lives in the tab: the page has the candles, so it can also say which
+coins belong together, and say it again when the visitor changes an axis, without asking a
+server.
 
 ## Install
 
 ```bash
-npm install wickra-genome-wasm
+npm install wickra-genome-wasm     # wasm-pack's bundler build, for Vite or webpack
 ```
 
 ### Building from this repository (contributors)
 
 ```bash
-wasm-pack build --target web      # for a browser bundler
+wasm-pack build --target web      # a page without a bundler; it awaits init() first
 wasm-pack build --target nodejs   # for node:test / Node.js
 ```
-
-The output lands in `pkg/`.
 
 ## Quick start
 
 ```js
-import init, { Genome } from "wickra-genome-wasm";
-
-await init();
+import { Genome } from "wickra-genome-wasm";
 
 const spec = JSON.stringify({
   features: [{ kind: "price", field: "close" }],
@@ -63,27 +58,24 @@ The engine runs single-threaded in the browser, and because every cross-section
 reduction runs serially in key order, the result is byte-identical to the native
 parallel run — the exact cross-language golden check.
 
+To try another axis send `set_spec`; it empties the genome, so `build` follows. All
+commands:
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/ARCHITECTURE.md#the-command_json-boundary).
+`new Genome` throws on a spec without features. `g.free()` releases a genome the page is
+done with.
+
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of wasm-bindgen, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md).
+The queries run on one thread everywhere, about 1.9 ms natively for ten neighbours among a
+thousand symbols. Building the vectors is what a browser does more slowly, by how much
+nobody has measured
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-genome>
-- **Docs** (guides, spec reference, cookbook): <https://genome.wickra.org>
 - **WebAssembly API page:** <https://genome.wickra.org/api/wasm>
-- **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-genome/tree/main/examples/wasm)
-
-Wickra Genome ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **A page with neighbours and outliers:** [`examples/wasm/genome.html`](https://github.com/wickra-lib/wickra-genome/blob/main/examples/wasm/genome.html)
+- **What an axis can be:** [FEATURES.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/FEATURES.md)
 
 ## Security
 

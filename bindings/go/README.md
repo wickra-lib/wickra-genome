@@ -11,45 +11,30 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for Go. `go get github.com/wickra-lib/wickra-genome-go` — over the C ABI via cgo, prebuilt library bundled in the module.**
+**A vector database of the whole market — for Go. `go get github.com/wickra-lib/wickra-genome-go` — over the C ABI via cgo, prebuilt library bundled in the module.**
 
-Go bindings for the Wickra Genome vector engine over its C ABI hub (cgo). A
-`Genome` is built from a spec JSON and driven with command JSONs, so the same
-commands yield the byte-identical similarity, clustering and anomaly results as
-every other Wickra Genome binding.
+Feed the candles of a WebSocket as they close, one `feed` per symbol, and ask at any
+moment who has become an outlier. The vectors are kept up to date by the bar, never
+rebuilt.
 
 ## Install
-
-Use the published **`wickra-genome-go`** module, which bundles the prebuilt C ABI
-library for every platform, so `go get` + `go build` works with no extra steps
-(a C compiler is still required, as the binding uses cgo):
 
 ```bash
 go get github.com/wickra-lib/wickra-genome-go
 ```
 
-`wickra-genome-go` is generated from this directory by the release pipeline: it mirrors
-the Go sources, the vendored C ABI header (`include/wickra_genome.h`) and the prebuilt
-libraries under `lib/<goos>_<goarch>/`. On Linux/macOS the library path is baked
-in via rpath; on Windows the DLL must be discoverable at run time (next to the
-executable or on `PATH`).
-
 ### Requirements
 
-The binding links the prebuilt C ABI library, staged per platform under
-`lib/<goos>_<goarch>/`, with the header vendored under `include/`. Build the C
-hub first and stage the library:
-
-```bash
-cargo build -p wickra-genome-c --release
-# then copy target/release/libwickra_genome.{so,dylib} (or wickra_genome.dll)
-# into bindings/go/lib/<goos>_<goarch>/
-```
+cgo and a C compiler. The engine for each platform comes with the module; on Windows
+`wickra_genome.dll` from its `lib/windows_amd64` goes beside your program.
 
 ### Building from this repository (contributors)
 
 ```bash
-go test ./...
+cargo build -p wickra-genome-c --release
+mkdir -p bindings/go/lib/linux_amd64      # the directory of your GOOS_GOARCH
+cp target/release/libwickra_genome.so bindings/go/lib/linux_amd64/
+cd bindings/go && go test ./...           # with the library on the loader path
 ```
 
 ## Quick start
@@ -60,7 +45,7 @@ package main
 import (
 	"fmt"
 
-	wickra "github.com/wickra-lib/wickra-genome/bindings/go"
+	wickra "github.com/wickra-lib/wickra-genome-go"
 )
 
 func main() {
@@ -82,27 +67,21 @@ func main() {
 }
 ```
 
+`New` fails on a spec without features or symbols. `Command` does not fail on an unknown
+symbol, it answers `{"ok":false,"error":...}`; what it takes is in
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/ARCHITECTURE.md#the-command_json-boundary).
+
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of cgo over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md).
+Built from 64 bars each, a thousand symbols become vectors at about 169 000 a second on
+five axes and 34 000 on fifty
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-genome>
-- **Docs** (guides, spec reference, cookbook): <https://genome.wickra.org>
 - **Go API page:** <https://genome.wickra.org/api/go>
-- **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-genome/tree/main/examples/go)
-
-Wickra Genome ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/go/genome.go`](https://github.com/wickra-lib/wickra-genome/blob/main/examples/go/genome.go)
+- **Bar by bar gives what a batch gives:** [STREAMING.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/STREAMING.md)
 
 ## Security
 
