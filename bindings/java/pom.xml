@@ -6,12 +6,12 @@
 
   <groupId>org.wickra</groupId>
   <artifactId>wickra-genome</artifactId>
-  <version>0.2.3</version>
+  <version>0.2.4</version>
   <packaging>jar</packaging>
 
   <name>wickra-genome</name>
   <description>The market vector database for the JVM over the Wickra C ABI (FFM/Panama): every asset a live vector over the streaming indicators, with similarity search, clustering and anomaly detection — byte-identical across every language binding.</description>
-  <url>https://github.com/wickra-lib/wickra-genome</url>
+  <url>https://genome.wickra.org</url>
 
   <licenses>
     <license>

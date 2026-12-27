@@ -1,24 +1,25 @@
 # Wickra Genome examples — Java
 
-Runnable Java examples for the [Wickra Genome Java binding](../../bindings/java). The binding reaches the C ABI
-through the Foreign Function & Memory API (JDK 22+), so build the library once
-and point the JVM at it with `-Dnative.lib.dir`:
+A small Maven project that depends on the [Java binding](../../bindings/java). In a
+checkout the binding is installed into your local repository first, and the engine is built
+by Cargo:
 
 ```bash
 cargo build -p wickra-genome-c --release
+mvn -f bindings/java/pom.xml -q install -DskipTests
 ```
 
 ## Run
 
-As the CI examples job runs it, from the repository root:
-
 ```bash
-mvn -f bindings/java/pom.xml -q install -DskipTests
-mvn -f examples/java/pom.xml -q compile exec:exec  -Dnative.lib.dir="$PWD/target/release"
+mvn -f examples/java/pom.xml -q compile exec:exec -Dnative.lib.dir="$PWD/target/release"
 ```
+
+`exec:exec` starts a JVM of its own, because native access has to be allowed on its command
+line.
 
 ## The examples
 
 | Example | What it does |
 |---------|--------------|
-| `src/main/java/org/wickra/genome/examples/Genome.java` | A price-close genome over three symbols: AAA and BBB sit close together, CCC is far away — so AAA's nearest neighbour is BBB and CCC leads the anomaly ranking. |
+| `src/main/java/org/wickra/genome/examples/Genome.java` | Three closes, 1, 2 and 100; the first two are neighbours, the third is the anomaly. |

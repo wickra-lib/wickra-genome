@@ -11,22 +11,16 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for Node.js. `npm install wickra-genome` — prebuilt native binary, no system dependencies.**
+**A vector database of the whole market — for Node.js. `npm install wickra-genome` — prebuilt native binary, no system dependencies.**
 
-Node.js bindings for the Wickra Genome vector engine, built with napi-rs. A
-`Genome` handle is driven over a JSON boundary, so the same commands yield the
-byte-identical similarity, clustering and anomaly results as every other Wickra
-Genome binding.
+*People who watch this coin should also look at…* The coins that move like it, computed
+from their candles and not from what other visitors clicked.
 
 ## Install
 
 ```bash
-npm install wickra-genome
+npm install wickra-genome     # Node.js 22 or newer; x64 and arm64 on Linux, macOS and Windows
 ```
-
-The native addon ships as a prebuilt binary per platform (Linux, macOS,
-Windows — x64 and arm64), selected automatically through optional
-dependencies. There is nothing to compile.
 
 ### Building from this repository (contributors)
 
@@ -61,30 +55,23 @@ console.log(g.command(JSON.stringify({ cmd: "similar", symbol: "AAA", k: 2 })));
 console.log(g.command(JSON.stringify({ cmd: "anomaly" })));
 ```
 
-The command protocol (`build`, `feed`, `vector`, `similar`, `cluster`,
-`anomaly`, `version`) is identical across every binding; only the Rust core
-computes, so a fixed seed gives the byte-identical clustering everywhere.
+Send `build` once at the start and a `feed` for each new bar; `vector`, `similar`,
+`cluster` and `anomaly` read what is there. They are described in
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/ARCHITECTURE.md#the-command_json-boundary).
+`new Genome` throws on a bad spec; a symbol it does not know gives
+`{ ok: false, error }`.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of napi-rs, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md).
+`similar` over a thousand symbols blocks the event loop for about 1.9 ms with five axes and
+for nearly 20 with fifty. Choose the axes with that in mind, or ask in a worker thread
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-genome>
-- **Docs** (guides, spec reference, cookbook): <https://genome.wickra.org>
-- **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-genome/tree/main/examples/node)
-
-Wickra Genome ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Node.js API page:** <https://genome.wickra.org/api/node>
+- **Example:** [`examples/node/genome.js`](https://github.com/wickra-lib/wickra-genome/blob/main/examples/node/genome.js)
+- **Cosine or Euclidean distance:** [METRICS.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/METRICS.md)
 
 ## Security
 

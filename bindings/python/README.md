@@ -11,21 +11,17 @@
 
 ---
 
-**Part of the [Wickra ecosystem](#ecosystem): — for Python. `pip install wickra-genome` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
+**A vector database of the whole market — for Python. `pip install wickra-genome` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
 
-Python bindings for the Wickra Genome vector engine, built with PyO3 and
-maturin. A `Genome` handle is driven over a JSON boundary, so the same commands
-yield the byte-identical similarity, clustering and anomaly results as every
-other Wickra Genome binding.
+What takes a feature table, a scaler, `NearestNeighbors` and `KMeans` in a notebook is one
+object here: indicators to vectors, vectors to scale, neighbours, clusters and outliers,
+with the same result tomorrow and on a colleague's machine.
 
 ## Install
 
 ```bash
-pip install wickra-genome
+pip install wickra-genome     # CPython 3.9 or newer, no dependencies
 ```
-
-Pre-built wheels ship for Linux, macOS and Windows — there is nothing to
-compile and no C library to track down.
 
 ### Building from this repository (contributors)
 
@@ -59,30 +55,22 @@ print(g.command(json.dumps({"cmd": "similar", "symbol": "AAA", "k": 2})))
 print(g.command(json.dumps({"cmd": "anomaly"})))
 ```
 
-The command protocol (`build`, `feed`, `vector`, `similar`, `cluster`,
-`anomaly`, `version`) is identical across every binding; only the Rust core
-computes, so a fixed seed gives the byte-identical clustering everywhere.
+`{"cmd": "vector", "symbol": "AAA"}` returns the numbers themselves, for a model or a plot
+of your own. A spec without features raises `ValueError`; an unknown symbol does not, look
+for `"ok": false`. The other commands:
+[ARCHITECTURE.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/ARCHITECTURE.md#the-command_json-boundary).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of PyO3, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md).
+With fifty indicators each, a hundred symbols become vectors at about 19 000 a second and a
+thousand at about 34 000; every symbol is folded by itself, on all cores
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-genome/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-genome>
-- **Docs** (guides, spec reference, cookbook): <https://genome.wickra.org>
-- **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-genome/tree/main/examples/python)
-
-Wickra Genome ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Python API page:** <https://genome.wickra.org/api/python>
+- **Example:** [`examples/python/genome.py`](https://github.com/wickra-lib/wickra-genome/blob/main/examples/python/genome.py)
+- **Z-score and min–max:** [NORMALIZATION.md](https://github.com/wickra-lib/wickra-genome/blob/main/docs/NORMALIZATION.md)
 
 ## Security
 

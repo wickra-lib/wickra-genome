@@ -1,17 +1,16 @@
 # Wickra Genome examples — Go
 
-Runnable Go examples for the [Wickra Genome Go binding](../../bindings/go). The binding links against the
-prebuilt C ABI library, so build and stage it once before running anything:
+`genome.go` shows how an answer of the [Go binding](../../bindings/go) becomes a struct:
+name the fields you want and let `encoding/json` skip the rest. The library for a checkout
+is staged by hand:
 
 ```bash
 cargo build -p wickra-genome-c --release
-mkdir -p bindings/go/lib/linux_amd64
+mkdir -p bindings/go/lib/linux_amd64      # the directory of your GOOS_GOARCH
 cp target/release/libwickra_genome.so bindings/go/lib/linux_amd64/
 ```
 
 ## Run
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 cd examples/go && go run .
@@ -21,4 +20,4 @@ cd examples/go && go run .
 
 | Example | What it does |
 |---------|--------------|
-| `genome.go` | A runnable Go example: build a genome over a tiny three-symbol universe and print the nearest neighbour and the biggest outlier. |
+| `genome.go` | Prints `BBB` as the neighbour of `AAA` and `CCC` as the outlier. |

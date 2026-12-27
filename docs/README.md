@@ -1,7 +1,7 @@
 # Documentation
 
-These pages are the guides that live beside the code, because they describe how
-this repository behaves and have to change in the same commit the behaviour does.
+How a vector is made and how two of them are compared. To install a package and send it a
+first command, start at [genome.wickra.org](https://genome.wickra.org) instead.
 
 | Page | What it answers |
 |------|-----------------|
@@ -14,30 +14,15 @@ this repository behaves and have to change in the same commit the behaviour does
 | [STREAMING.md](STREAMING.md) | Feeding bar by bar against building in batch, and where the two are identical |
 | [Cookbook.md](Cookbook.md) | Worked queries |
 
-The API reference for each language is generated from the source rather than
-committed here — `cargo doc` for Rust, the `.d.ts` beside the Node binding, the
-docstrings in the Python module, the C header. Keeping a second copy in this
-repository would drift from the code that generates it, and a reader opening
-`docs/` would have no way to tell which copy was current.
-
-The indicator library the genome resolves names through documents itself at
-<https://docs.wickra.org>.
-
-What stays here is what a generator cannot produce: the meaning of a field, the
-reason a case is refused rather than answered, and the worked examples.
-
-Elsewhere in the repository:
-
-- [`../ARCHITECTURE.md`](../ARCHITECTURE.md) — the crate and binding layout
-- [`../BENCHMARKS.md`](../BENCHMARKS.md) — what is measured and how
-- [`../golden/README.md`](../golden/README.md) — the cross-language corpus and how to regenerate it
-- [`../CONTRIBUTING.md`](../CONTRIBUTING.md) — how to build, test and propose a change
-- [`../THREAT_MODEL.md`](../THREAT_MODEL.md) — what the genome does and does not touch
+A feature names an indicator and its parameters; what the indicator computes and how many
+bars it needs before it has a value is on its page at
+[docs.wickra.org](https://docs.wickra.org/Indicators-Overview). The crates and bindings
+are laid out in [`../ARCHITECTURE.md`](../ARCHITECTURE.md), the measured figures in
+[`../BENCHMARKS.md`](../BENCHMARKS.md).
 
 ## Editing the docs
 
-The documentation site is a separate git repository at
-`https://github.com/wickra-lib/wickra-genome-site`. Open a pull request there to
-propose changes; the site is built with VitePress and deploys to
-`genome.wickra.org`. The files in this directory change in the same commit as
-the code they describe.
+A formula in `NORMALIZATION.md`, `METRICS.md` or `CLUSTERING.md` is what the answers in
+[`../golden/`](../golden/README.md) were computed with. Whoever changes one changes the
+code and blesses the answers in the same pull request. The pages of genome.wickra.org are
+in [wickra-genome-site](https://github.com/wickra-lib/wickra-genome-site).
